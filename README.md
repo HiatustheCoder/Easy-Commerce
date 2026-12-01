@@ -1,2 +1,35 @@
 # Easy-Commerce
-A PHP-based e-commerce platform for affordable secondhand furniture, household essentials, and bundled room sets, built using layered MVC architecture, MySQL, and modular PHP.
+
+PHP furniture storefront for SDC310L.
+
+## Local setup
+
+1. Start MySQL or MariaDB. For a fresh installation, import
+   `ecommerce-store/database/ecommerce_store.sql` in phpMyAdmin. The import
+   creates the database and includes five seed products.
+2. Use PHP 8.1 or newer with the PDO MySQL extension enabled. Configure an
+   account with SELECT access to the store database. Set connection values in
+   the terminal that starts PHP. For example, in PowerShell:
+
+   ```powershell
+   $env:DB_USER = 'store_reader'
+   $env:DB_PASSWORD = '<your local password>'
+   php -S 127.0.0.1:8000 -t ecommerce-store/public
+   ```
+
+   Optional settings are `DB_HOST` (default `127.0.0.1`), `DB_PORT` (default
+   `3306`), and `DB_NAME` (default `ecommerce_store`). For Apache, set the
+   same variables in the local server configuration and serve the public
+   directory.
+3. Open http://127.0.0.1:8000/ to view the catalog.
+
+## Week 3 shopping flow
+
+Update a product quantity in the catalog or cart. Enter zero or use Remove to
+delete the cart entry. The cart reads product prices from the database and uses
+the PHP session for quantities. The order summary applies 5% tax and 10%
+shipping to the pre-tax subtotal, rounding each charge to cents. Complete
+Checkout clears the session cart and returns to the catalog. Checkout is a
+course simulation with no payment or persistent order.
+
+The Week 2 schema and SQL export are used as-is.

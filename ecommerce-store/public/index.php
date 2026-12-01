@@ -1,57 +1,84 @@
-
 <?php
-/*
- * File: index.php
- * Location: public/
- *
- * Purpose:
- * This is the application's main entry point
- * (Front Controller).
- *
- * Architecture:
- * Modular MVC - Routing
- *
- * Responsibilities:
- * 1. Receive requests from the browser.
- * 2. Determine which page the user requested.
- * 3. Load the appropriate view.
- * 4. Include our shared header and footer.
- *
- * Future Development:
- * Controllers will eventually handle application logic,
- * including retrieving products, managing shopping carts,
- * and processing orders.
- */
 
-// Define the location of our application files.
+session_start();
+
 $basePath = dirname(__DIR__);
-
-// Get the requested page, defaulting to the catalog.
 $page = $_GET['page'] ?? 'catalog';
-
-// Define which pages visitors are allowed to access.
-// This prevents arbitrary file paths from being loaded.
 $allowedPages = ['catalog', 'cart', 'checkout'];
+$method = $_SERVER['REQUEST_METHOD'];
+$notice = $_SESSION['notice'] ?? null;
+unset($_SESSION['notice']);
 
-// Reject unsupported page requests.
+$_SESSION['form_token'] ??= bin2hex(random_bytes(32));
+$formToken = $_SESSION['form_token'];
+$error = null;
+$storeUnavailable = false;
+
 if (!in_array($page, $allowedPages, true)) {
     http_response_code(404);
     $page = '404';
 }
 
-// Load the shared website header.
-require $basePath . '/app/views/layouts/header.php';
-
-// Load the requested page if its view exists.
-$viewPath = $basePath . '/app/views/' . $page . '.php';
-
-if (is_file($viewPath)) {
-    require $viewPath;
-} else {
-    // Placeholder until all application views are created.
-    echo '<h2>Under Construction</h2>';
-    echo '<p>This page is currently being developed.</p>';
+if ($method === 'POST') {
+    $submittedToken = $_POST['form_token'] ?? '';
+    if (!is_string($submittedToken) || !hash_equals($formToken, $submittedToken)) {
+        http_response_code(403);
+        exit('This form has expired. Return to the store and try again.');
+    }
 }
 
-// Load the shared website footer.
+if ($page !== '404') {
+    require $basePath . '/app/controllers/ProductControllers.php';
+    require $basePath . '/app/models/Cart.php';
+    $products = [];
+
+    try {
+        $products = (new ProductController())->catalog();
+    } catch (RuntimeException $exception) {
+        error_log('Store database error: ' . $exception->getMessage());
+        http_response_code(503);
+        $storeUnavailable = true;
+    }
+
+    if (!$storeUnavailable && $method === 'POST' && $page !== 'checkout') {
+        require $basePath . '/app/controllers/CartControllers.php';
+        $error = (new CartController())->update($products, $_POST);
+
+        if ($error === null) {
+            header("Location: index.php?page=$page", true, 303);
+            exit;
+        }
+
+        http_response_code(422);
+    }
+
+    $quantities = $_SESSION['cart'] ?? [];
+    $summary = Cart::summarize($products, $quantities);
+
+    if (!$storeUnavailable && $method === 'POST' && $page === 'checkout') {
+        require $basePath . '/app/controllers/CheckoutController.php';
+        if ($summary['items']) {
+            (new CheckoutController())->complete();
+        }
+        header('Location: index.php?page=catalog', true, 303);
+        exit;
+    }
+}
+
+require $basePath . '/app/views/layouts/header.php';
+
+if ($page === '404') {
+    echo '<h2>Page not found</h2>';
+} elseif ($storeUnavailable) {
+    echo '<p>The store is temporarily unavailable. Please try again later.</p>';
+} else {
+    if ($notice !== null) {
+        echo '<p role="status">' . htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') . '</p>';
+    }
+    if ($error !== null) {
+        echo '<p role="alert">' . htmlspecialchars($error, ENT_QUOTES, 'UTF-8') . '</p>';
+    }
+    require $basePath . '/app/views/' . $page . '.php';
+}
+
 require $basePath . '/app/views/layouts/footer.php';

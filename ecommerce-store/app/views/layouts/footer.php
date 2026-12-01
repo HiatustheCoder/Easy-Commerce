@@ -29,7 +29,7 @@
     </footer>
 
     <!-- Loads JavaScript for future interactive features -->
-    <script src="/ecommerce-store/public/assets/js/script.js"></script>
+    <script src="assets/js/script.js"></script>
 
 </body>
 </html>

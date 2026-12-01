@@ -40,7 +40,7 @@
     <title>Furniture E-Commerce Store</title>
 
     <!-- Loads our shared CSS stylesheet -->
-    <link rel="stylesheet" href="/ecommerce-store/public/assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 
 <body>
@@ -58,10 +58,10 @@
             view or controller should be loaded.
         -->
         <nav>
-            <a href="/ecommerce-store/public/index.php">Home</a>
-            <a href="/ecommerce-store/public/index.php?page=catalog">Catalog</a>
-            <a href="/ecommerce-store/public/index.php?page=cart">Cart</a>
-            <a href="/ecommerce-store/public/index.php?page=checkout">Checkout</a>
+            <a href="index.php">Home</a>
+            <a href="index.php?page=catalog">Catalog</a>
+            <a href="index.php?page=cart">Cart</a>
+            <a href="index.php?page=checkout">Checkout</a>
         </nav>
     </header>
 
