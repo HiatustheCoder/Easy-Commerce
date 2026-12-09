@@ -33,3 +33,16 @@ Checkout clears the session cart and returns to the catalog. Checkout is a
 course simulation with no payment or persistent order.
 
 The Week 2 schema and SQL export are used as-is.
+
+## Week 4 MVC review
+
+The store was organized around Model–View–Controller during the earlier
+phases. Week 4 retains that structure.
+
+- `public/index.php` is the front controller. It routes requests to the catalog,
+  cart, or checkout, validates the form token for POST requests, and selects
+  the view or redirect.
+- `app/controllers` loads the catalog, validates and applies cart updates,
+  and completes simulated checkout.
+- `app/models` handles database connectivity, product queries, and cart totals.
+- `app/views` renders the storefront pages, shared layout, and order summary.
