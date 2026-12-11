@@ -46,3 +46,17 @@ phases. Week 4 retains that structure.
   and completes simulated checkout.
 - `app/models` handles database connectivity, product queries, and cart totals.
 - `app/views` renders the storefront pages, shared layout, and order summary.
+
+## Project Summary
+
+Easy-Commerce is a PHP furniture storefront for SDC310L. It uses a
+Model–View–Controller structure, PDO for MariaDB access, and PHP sessions
+to maintain each shopper's cart. The catalog loads five products from the
+database. Shoppers can change quantities, remove products, review a total
+including 5% tax and 10% shipping on the subtotal, and complete a simulated
+checkout that clears the cart.
+
+Week 5 verification used PHP 8.2 and an isolated MariaDB instance.
+The existing SQL export imported successfully. HTTP integration checks
+covered the catalog, quantity validation, cart persistence and removal,
+totals, and checkout. The database schema stayed the same.
