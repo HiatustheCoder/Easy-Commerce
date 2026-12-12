@@ -59,6 +59,20 @@
         -->
         <nav>
             <a href="index.php">Home</a>
+            <details class="category-menu">
+                <summary>Categories</summary>
+                <ul>
+                    <li><a href="index.php?page=catalog">All products</a></li>
+                    <?php foreach ($categories as $category): ?>
+                        <li>
+                            <a href="index.php?page=catalog&amp;category=<?= (int) $category['category_id'] ?>"
+                                <?= (int) $category['category_id'] === $categoryId ? 'aria-current="page"' : '' ?>>
+                                <?= htmlspecialchars($category['name'], ENT_QUOTES, 'UTF-8') ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </details>
             <a href="index.php?page=catalog">Catalog</a>
             <a href="index.php?page=cart">Cart</a>
             <a href="index.php?page=checkout">Checkout</a>

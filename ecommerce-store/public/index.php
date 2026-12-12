@@ -3,8 +3,8 @@
 session_start();
 
 $basePath = dirname(__DIR__);
-$page = $_GET['page'] ?? 'catalog';
-$allowedPages = ['catalog', 'cart', 'checkout'];
+$page = $_GET['page'] ?? 'home';
+$allowedPages = ['home', 'catalog', 'cart', 'checkout'];
 $method = $_SERVER['REQUEST_METHOD'];
 $notice = $_SESSION['notice'] ?? null;
 unset($_SESSION['notice']);
@@ -13,6 +13,10 @@ $_SESSION['form_token'] ??= bin2hex(random_bytes(32));
 $formToken = $_SESSION['form_token'];
 $error = null;
 $storeUnavailable = false;
+$categories = [];
+$selectedCategory = null;
+$catalogProducts = [];
+$actionUrl = 'index.php?page=';
 
 if (!in_array($page, $allowedPages, true)) {
     http_response_code(404);
@@ -27,25 +31,51 @@ if ($method === 'POST') {
     }
 }
 
+$actionUrl .= $page;
+$categoryId = $page === 'catalog'
+    ? filter_var($_GET['category'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]])
+    : false;
+
 if ($page !== '404') {
     require $basePath . '/app/controllers/ProductControllers.php';
     require $basePath . '/app/models/Cart.php';
     $products = [];
 
     try {
-        $products = (new ProductController())->catalog();
+        $catalog = (new ProductController())->catalog($categoryId === false ? null : $categoryId);
+        $products = $catalog['products'];
+        $catalogProducts = $products;
+        $categories = $catalog['categories'];
+        foreach ($categories as $category) {
+            if ((int) $category['category_id'] === $categoryId) {
+                $selectedCategory = $category;
+                break;
+            }
+        }
+        if ($selectedCategory !== null) {
+            $actionUrl .= '&category=' . $categoryId;
+            $categoryProductIds = array_fill_keys($catalog['categoryProductIds'], true);
+            $catalogProducts = array_filter(
+                $products,
+                static fn (array $product): bool => isset($categoryProductIds[$product['product_id']])
+            );
+        }
     } catch (RuntimeException $exception) {
         error_log('Store database error: ' . $exception->getMessage());
         http_response_code(503);
         $storeUnavailable = true;
     }
 
-    if (!$storeUnavailable && $method === 'POST' && $page !== 'checkout') {
+    if (!$storeUnavailable && $method === 'POST' && in_array($page, ['catalog', 'cart'], true)) {
         require $basePath . '/app/controllers/CartControllers.php';
-        $error = (new CartController())->update($products, $_POST);
+        $addOne = $page === 'catalog' && ($_POST['add'] ?? null) === '1';
+        $error = (new CartController())->update($products, $_POST, $addOne);
 
         if ($error === null) {
-            header("Location: index.php?page=$page", true, 303);
+            if ($addOne) {
+                $_SESSION['notice'] = 'Added to your cart.';
+            }
+            header("Location: $actionUrl", true, 303);
             exit;
         }
 

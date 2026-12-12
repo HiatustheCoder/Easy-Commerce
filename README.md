@@ -47,12 +47,25 @@ phases. Week 4 retains that structure.
 - `app/models` handles database connectivity, product queries, and cart totals.
 - `app/views` renders the storefront pages, shared layout, and order summary.
 
+## Final storefront update
+
+1. Home is a separate landing page with database-backed department tiles.
+2. Categories filters the catalog by Electronics, Furniture, Gaming, or Home & Kitchen.
+3. The catalog uses a responsive product card grid with labeled image placeholders.
+4. Compact cart rows link back to the corresponding catalog cards.
+5. Add to cart adds one unit per click. The cart handles quantity changes and removal.
+
+After importing the original schema on a fresh setup, import
+`ecommerce-store/database/categorized_catalog.sql` into the same database.
+It adds 45 historical catalog listings and links the five original products
+to Furniture. Prices and stock counts are for demo use. The import preserves
+existing products and skips names already present.
+
 ## Project Summary
 
 Easy-Commerce is a PHP furniture storefront for SDC310L. It uses a
 Model–View–Controller structure, PDO for MariaDB access, and PHP sessions
-to maintain each shopper's cart. The catalog loads five products from the
-database. Shoppers can change quantities, remove products, review a total
+to maintain each shopper's cart. The base SQL seeds five products. The categorized catalog import expands a fresh setup to 50 products. Shoppers can change quantities, remove products, review a total
 including 5% tax and 10% shipping on the subtotal, and complete a simulated
 checkout that clears the cart.
 

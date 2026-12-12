@@ -3,14 +3,20 @@
     <?php if (!$summary['items']): ?>
         <p>Your cart is empty.</p>
     <?php endif; ?>
-    <div class="cart-items">
+    <div class="cart-items compact-cart">
         <?php foreach ($summary['items'] as $product): ?>
             <article class="cart-item">
-                <h3><?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-                <p>Product ID: <?= (int) $product['product_id'] ?></p>
-                <p>Unit cost: $<?= number_format((float) $product['price'], 2) ?></p>
-                <p>Line total: $<?= number_format($product['lineTotal'] / 100, 2) ?></p>
-                <?php require __DIR__ . '/cart_quantity.php'; ?>
+                <div class="product-media cart-thumbnail"><span>Image unavailable</span></div>
+                <div class="cart-item-details">
+                    <h3><a class="cart-product-link" href="index.php?page=catalog#product-<?= (int) $product['product_id'] ?>">
+                        <?= htmlspecialchars($product['name'], ENT_QUOTES, 'UTF-8') ?>
+                    </a></h3>
+                    <p>Unit cost: $<?= number_format((float) $product['price'], 2) ?></p>
+                    <div class="product-actions">
+                        <?php require __DIR__ . '/cart_quantity.php'; ?>
+                    </div>
+                </div>
+                <p class="cart-line-total">Line total: <strong>$<?= number_format($product['lineTotal'] / 100, 2) ?></strong></p>
             </article>
         <?php endforeach; ?>
     </div>

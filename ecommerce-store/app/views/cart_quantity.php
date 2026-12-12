@@ -1,4 +1,4 @@
-<form method="post" action="index.php?page=<?= $page ?>">
+<form method="post" action="<?= htmlspecialchars($actionUrl, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="form_token" value="<?= $formToken ?>">
     <input type="hidden" name="product_id" value="<?= (int) $product['product_id'] ?>">
     <label>

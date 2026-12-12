@@ -2,10 +2,19 @@
 
 final class CartController
 {
-    public function update(array $products, array $input): ?string
+    public function update(array $products, array $input, bool $addOne = false): ?string
     {
         $id = filter_var($input['product_id'] ?? null, FILTER_VALIDATE_INT);
-        $quantity = ($input['remove'] ?? null) === '1' ? 0 : filter_var($input['quantity'] ?? null, FILTER_VALIDATE_INT);
+        if ($addOne) {
+            if ($id === false) {
+                return 'Choose a product from the catalog.';
+            }
+            $quantity = ($_SESSION['cart'][$id] ?? 0) + 1;
+        } else {
+            $quantity = ($input['remove'] ?? null) === '1'
+                ? 0
+                : filter_var($input['quantity'] ?? null, FILTER_VALIDATE_INT);
+        }
 
         if ($quantity === false || $quantity < 0) {
             return 'Enter a whole quantity of zero or more.';
